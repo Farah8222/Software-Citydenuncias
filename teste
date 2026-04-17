@@ -1,1 +1,192 @@
 
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cidade Ativa</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+}
+
+header {
+    padding: 15px;
+    text-align: center;
+    background: #1e293b;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #22c55e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.msg {
+    font-size: 13px;
+    margin-top: 8px;
+    color: #94a3b8;
+}
+
+.denuncia {
+    background: #334155;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>📍 Cidade Ativa</header>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Login / Cadastro</h3>
+
+        <div class="msg">
+            👉 Primeiro clique em <b>Criar Conta</b><br>
+            👉 Depois faça login com o mesmo e-mail e senha
+        </div>
+
+        <input id="email" placeholder="Email">
+        <input id="senha" type="password" placeholder="Senha">
+
+        <button onclick="criarConta()">Criar Conta</button>
+        <button onclick="login()">Entrar</button>
+
+        <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+        <h3>Nova Denúncia</h3>
+        <input id="desc" placeholder="Descrição">
+        <input id="local" placeholder="Localização">
+        <button onclick="criarDenuncia()">Enviar</button>
+    </div>
+
+    <div class="card">
+        <h3>Denúncias</h3>
+        <button onclick="listar()">Atualizar</button>
+        <div id="lista"></div>
+    </div>
+
+</div>
+
+<script>
+
+let token = "";
+
+/* CRIAR CONTA */
+function criarConta() {
+    fetch("http://localhost:8080/users", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: email.value,
+            senha: senha.value,
+            nome: "Usuário"
+        })
+    })
+    .then(() => {
+        loginMsg.innerText = "✅ Conta criada! Agora faça login.";
+    })
+    .catch(() => {
+        loginMsg.innerText = "Erro ao criar conta";
+    });
+}
+
+/* LOGIN */
+function login() {
+    loginMsg.innerText = "Entrando...";
+
+    fetch("http://localhost:8080/users/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: email.value,
+            senha: senha.value
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        token = data;
+        loginMsg.innerText = "✅ Logado com sucesso!";
+        listar();
+    })
+    .catch(() => {
+        loginMsg.innerText = "❌ Login inválido";
+    });
+}
+
+/* DENÚNCIA */
+function criarDenuncia() {
+    fetch("http://localhost:8080/denuncias", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": token
+        },
+        body: JSON.stringify({
+            descricao: desc.value,
+            localizacao: local.value
+        })
+    })
+    .then(() => {
+        alert("Denúncia enviada!");
+        listar();
+    });
+}
+
+/* LISTAR */
+function listar() {
+    fetch("http://localhost:8080/denuncias")
+    .then(res => res.json())
+    .then(data => {
+        lista.innerHTML = "";
+        data.forEach(d => {
+            lista.innerHTML += `
+                <div class="denuncia">
+                    <b>${d.descricao}</b><br>
+                    📍 ${d.localizacao}
+                </div>
+            `;
+        });
+    });
+}
+
+</script>
+
+</body>
+</html>
